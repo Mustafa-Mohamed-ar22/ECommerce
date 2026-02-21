@@ -1,0 +1,69 @@
+﻿@model ECommerce.MVC.ViewModels.LoginVM
+@inject ECommerce.Core.Repos.IGuestCartRepo GuestCartService
+@using ECommerce.MVC.Extensions
+
+@{
+    ViewData["Title"] = "Login";
+    var guestCart = GuestCartService.ToGuestCartViewModel();
+    var itemCount = guestCart.Items.Sum(i => i.Quantity);
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-4">
+            
+            @if (itemCount > 0)
+            {
+                <div class="alert alert-info shadow-sm mb-4">
+                    <i class="fas fa-shopping-cart me-2"></i>
+                    You have <strong>@itemCount item(s)</strong> in your cart. <br>
+                    Login to save your cart!
+                </div>
+            }
+
+            <div class="card border-0 shadow-lg rounded-3">
+                <div class="card-header bg-primary text-white text-center py-4 rounded-top">
+                    <h3 class="mb-0"><i class="fas fa-sign-in-alt"></i> Login</h3>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Login">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3 text-center"></div>
+                        
+                        <div class="form-floating mb-3">
+                            <input asp-for="Username" class="form-control rounded-pill" placeholder="Username" />
+                            <label asp-for="Username" class="ps-4">Username</label>
+                            <span asp-validation-for="Username" class="text-danger ps-2"></span>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input asp-for="Password" type="password" class="form-control rounded-pill" placeholder="Password" />
+                            <label asp-for="Password" class="ps-4">Password</label>
+                            <span asp-validation-for="Password" class="text-danger ps-2"></span>
+                        </div>
+
+                        <div class="form-check mb-3 ms-2">
+                            <input class="form-check-input" asp-for="rememberMe" />
+                            <label class="form-check-label" asp-for="rememberMe">
+                                @Html.DisplayNameFor(model => model.rememberMe)
+                            </label>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg rounded-pill shadow-sm">
+                                Login
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <p class="text-muted">Don't have an account? <a asp-action="Register" class="text-decoration-none fw-bold">Register here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

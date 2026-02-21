@@ -1,0 +1,93 @@
+﻿@model int
+@* productID *@
+
+@inject ECommerce.Core.Repos.IReviewRepo ReviewService
+
+@{
+    var reviews = await ReviewService.GetProductReviewsAsync(Model, 1, 5);
+    var stats = await ReviewService.GetProductRatingStatsAsync(Model);
+}
+
+@if (reviews.Any())
+{
+    <!-- Rating Summary -->
+    <div class="row mb-4">
+        <div class="col-md-4 text-center">
+            <div class="display-4 fw-bold text-warning">@stats.averageRating.ToString("N1")</div>
+            <div class="text-warning mb-2">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= Math.Round(stats.averageRating))
+                    {
+                        <i class="fas fa-star"></i>
+                    }
+                    else if (i - stats.averageRating < 1)
+                    {
+                        <i class="fas fa-star-half-alt"></i>
+                    }
+                    else
+                    {
+                        <i class="far fa-star"></i>
+                    }
+                }
+            </div>
+            <div class="text-muted">Based on @stats.totalReviews review(s)</div>
+        </div>
+        
+        <div class="col-md-8">
+            <!-- Star breakdown would go here -->
+            <div class="small text-muted">
+                @stats.totalReviews customer(s) have reviewed this product
+            </div>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- Recent Reviews -->
+    <h5 class="mb-3">Recent Reviews</h5>
+    @foreach (var review in reviews)
+    {
+        <div class="review-item mb-4 pb-3 border-bottom">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <strong>@(review.User.FullName ?? review.User.UserName)</strong>
+                    @if (review.IsVerifiedPurchase)
+                    {
+                        <span class="badge bg-success ms-2">
+                            <i class="fas fa-check-circle"></i> Verified Purchase
+                        </span>
+                    }
+                </div>
+                <small class="text-muted">@review.CreatedAt.ToString("MMM dd, yyyy")</small>
+            </div>
+            
+            <div class="mb-2 text-warning">
+                @for (int i = 1; i <= 5; i++)
+                {
+                    if (i <= review.Rating)
+                    {
+                        <i class="fas fa-star"></i>
+                    }
+                    else
+                    {
+                        <i class="far fa-star"></i>
+                    }
+                }
+            </div>
+            
+            @if (!string.IsNullOrEmpty(review.Comment))
+            {
+                <p class="mb-0">@review.Comment</p>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="text-center py-5">
+        <i class="fas fa-star fa-3x text-muted mb-3"></i>
+        <h5 class="text-muted">No reviews yet</h5>
+        <p class="text-muted">Be the first to review this product!</p>
+    </div>
+}

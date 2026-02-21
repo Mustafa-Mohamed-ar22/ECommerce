@@ -1,0 +1,108 @@
+@model ECommerce.MVC.ViewModels.OrderConfirmationVM
+
+@{
+    ViewData["Title"] = "Order Confirmation";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- Success Message -->
+            <div class="text-center mb-4">
+                <div class="mb-3">
+                    <i class="fas fa-check-circle text-success" style="font-size: 80px;"></i>
+                </div>
+                <h2 class="text-success mb-3">Order Placed Successfully!</h2>
+                <p class="lead text-muted">Thank you for your order. We've received it and will process it shortly.</p>
+            </div>
+            
+            <!-- Order Details Card -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> Order Confirmation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Order Number</h6>
+                            <p class="fw-bold fs-5">@Model.OrderNumber</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Order Date</h6>
+                            <p>@Model.OrderDate.ToString("MMMM dd, yyyy 'at' hh:mm tt")</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Total Amount</h6>
+                            <p class="fw-bold text-success fs-4">$@Model.TotalAmount.ToString("N2")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Payment Method</h6>
+                            <p><i class="fas fa-money-bill-wave"></i> Cash on Delivery</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6 class="text-muted mb-2">Shipping Address</h6>
+                    <p class="mb-3">@Model.ShippingAddress</p>
+                    
+                    <h6 class="text-muted mb-2">Contact Email</h6>
+                    <p>@Model.Email</p>
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-box"></i> Order Items</h5>
+                </div>
+                <div class="card-body">
+                    @foreach (var item in Model.Items)
+                    {
+                        <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                            <img src="@item.ProductImage" alt="@item.ProductName" class="rounded me-3" style="width: 80px; height: 80px; object-fit: cover;">
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1">@item.ProductName</h6>
+                                <p class="mb-0 text-muted">Quantity: @item.Quantity × $@item.UnitPrice.ToString("N2")</p>
+                            </div>
+                            <div class="text-end">
+                                <strong class="fs-5">$@item.LineTotal.ToString("N2")</strong>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+            
+            <!-- What's Next -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> What Happens Next?</h5>
+                </div>
+                <div class="card-body">
+                    <ol class="mb-0">
+                        <li class="mb-2">We'll send you an email confirmation shortly</li>
+                        <li class="mb-2">Your order will be processed and prepared for shipping</li>
+                        <li class="mb-2">You'll receive tracking information once shipped</li>
+                        <li>You can track your order anytime from "My Orders"</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                <a asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-primary btn-lg">
+                    <i class="fas fa-eye"></i> View Order Details
+                </a>
+                <a asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                    <i class="fas fa-box"></i> My Orders
+                </a>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-shopping-bag"></i> Continue Shopping
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

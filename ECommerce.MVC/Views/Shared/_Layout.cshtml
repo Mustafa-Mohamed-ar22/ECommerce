@@ -1,0 +1,363 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<title>@ViewData["Title"] - Electro - Electronics Website Template</title>
+	<meta content="width=device-width, initial-scale=1.0" name="viewport">
+	<meta content="" name="keywords">
+	<meta content="" name="description">
+
+	<!-- Google Web Fonts -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+
+	<!-- Icon Font Stylesheet -->
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" />
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
+	<!-- Libraries Stylesheet -->
+	<link href="~/lib/animate/animate.min.css" rel="stylesheet">
+	<link href="~/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+	<!-- Customized Bootstrap Stylesheet -->
+	<link href="~/css/bootstrap.min.css" rel="stylesheet">
+
+	<!-- Template Stylesheet -->
+	<link href="~/css/style.css" rel="stylesheet">
+
+	<!-- Original Project Styles -->
+	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/ECommerce.MVC.styles.css" asp-append-version="true" />
+	@await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+
+	<!-- Spinner Start -->
+	<div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
+		<div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+			<span class="sr-only">Loading...</span>
+		</div>
+	</div>
+	<!-- Spinner End -->
+	<!-- Topbar Start -->
+	<div class="container-fluid px-5 d-none border-bottom d-lg-block">
+		<div class="row gx-0 align-items-center">
+			<div class="col-lg-4 text-center text-lg-start mb-lg-0">
+				<div class="d-inline-flex align-items-center" style="height: 45px;">
+					<a href="#" class="text-muted me-2"> Help</a><small> / </small>
+					<a href="#" class="text-muted mx-2"> Support</a><small> / </small>
+					<a href="#" class="text-muted ms-2"> Contact</a>
+				</div>
+			</div>
+			<div class="col-lg-4 text-center d-flex align-items-center justify-content-center">
+				<small class="text-dark">Call Us:</small>
+				<a href="#" class="text-muted">(+086) 388 0146</a>
+			</div>
+
+			<div class="col-lg-4 text-center text-lg-end">
+				<div class="d-inline-flex align-items-center" style="height: 45px;">
+					<div class="dropdown">
+						<a href="#" class="dropdown-toggle text-muted me-2" data-bs-toggle="dropdown"><small> USD</small></a>
+						<div class="dropdown-menu rounded">
+							<a href="#" class="dropdown-item"> Euro</a>
+							<a href="#" class="dropdown-item"> Dolar</a>
+						</div>
+					</div>
+					<div class="dropdown">
+						<a href="#" class="dropdown-toggle text-muted mx-2" data-bs-toggle="dropdown"><small> English</small></a>
+						<div class="dropdown-menu rounded">
+							<a href="#" class="dropdown-item"> English</a>
+							<a href="#" class="dropdown-item"> Arabic</a>
+							<a href="#" class="dropdown-item"> Spanol</a>
+						</div>
+					</div>
+
+					<!-- Auth Dropdown -->
+					<div class="dropdown">
+						<a href="#" class="dropdown-toggle text-muted ms-2" data-bs-toggle="dropdown"><small><i class="fa fa-user me-2"></i> @(User.Identity.IsAuthenticated ? User.Identity.Name : "My Account")</small></a>
+						<div class="dropdown-menu rounded">
+							@if (User.Identity.IsAuthenticated)
+							{
+								<a asp-controller="Order" asp-action="Index" class="dropdown-item">My Orders</a>
+								<a asp-controller="Wishlist" asp-action="Index" class="dropdown-item">My Wishlist</a>
+								<a asp-controller="Review" asp-action="MyReviews" class="dropdown-item">My Reviews</a>
+								@if (User.IsInRole("Admin"))
+								{
+									<a asp-controller="Admin" asp-action="Index" class="dropdown-item">Dashboard</a>
+								}
+								<div class="dropdown-divider"></div>
+								<form asp-controller="Account" asp-action="Logout" method="post" class="dropdown-item p-0">
+									<button type="submit" class="btn btn-link w-100 text-start text-decoration-none text-dark ps-4">Logout</button>
+								</form>
+							}
+							else
+							{
+								<a asp-controller="Account" asp-action="Login" class="dropdown-item">Login</a>
+								<a asp-controller="Account" asp-action="Register" class="dropdown-item">Register</a>
+							}
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="container-fluid px-5 py-4 d-none d-lg-block">
+		<div class="row gx-0 align-items-center text-center">
+			<div class="col-md-4 col-lg-3 text-center text-lg-start">
+				<div class="d-inline-flex align-items-center">
+					<a asp-controller="Home" asp-action="Index" class="navbar-brand p-0">
+						<h1 class="display-5 text-primary m-0"><i class="fas fa-shopping-bag text-secondary me-2"></i>Electro</h1>
+					</a>
+				</div>
+			</div>
+			<div class="col-md-4 col-lg-6 text-center">
+				<div class="position-relative ps-4">
+					<!-- Search Form Placeholder -->
+					<form asp-controller="Product" asp-action="Index" method="get" class="d-flex border rounded-pill w-100">
+						<input name="q" class="form-control border-0 rounded-pill w-100 py-3" type="text" placeholder="Search Looking For?">
+						<select class="form-select text-dark border-0 border-start rounded-0 p-3" style="width: 200px;" asp-items="ViewBag.Categories" id="categoryId">
+							<option value=""> All Category </option>
+						</select>
+						<button type="submit" class="btn btn-primary rounded-pill py-3 px-5" style="border: 0;"><i class="fas fa-search"></i></button>
+					</form>
+				</div>
+			</div>
+			<div class="col-md-4 col-lg-3 text-center text-lg-end">
+				<div class="d-inline-flex align-items-center">
+					<!-- Wishlist Icon -->
+					@if (User.Identity.IsAuthenticated)
+					{
+						<a asp-controller="Wishlist" asp-action="Index" class="text-muted d-flex align-items-center justify-content-center me-3"><span class="rounded-circle btn-md-square border"><i class="fas fa-heart"></i></span></a>
+					}
+
+					<!-- Cart Icon with Badge -->
+					<a asp-controller="Cart"
+					   asp-action="Index"
+					   class="text-muted position-relative d-inline-block">
+
+						<span class="rounded-circle btn-md-square border d-flex align-items-center justify-content-center">
+							<i class="fas fa-shopping-cart"></i>
+						</span>
+						<span id="cart-count-badge"
+							  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+							  style="display:none;">
+							0
+						</span>
+					</a>
+
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Topbar End -->
+	<!-- Navbar -->
+	<div class="container-fluid nav-bar p-0">
+		<div class="row gx-0 bg-primary px-5 align-items-center">
+			<div class="col-lg-3 d-none d-lg-block">
+				<nav class="navbar navbar-light position-relative" style="width: 250px;">
+					<button class="navbar-toggler border-0 fs-4 w-100 px-0 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#allCat">
+						<h4 class="m-0"><i class="fa fa-bars me-2"></i>All Categories</h4>
+					</button>
+					<div class="collapse navbar-collapse rounded-bottom" id="allCat">
+						<div class="navbar-nav ms-auto py-0">
+							<ul class="list-unstyled categories-bars">
+								<li>
+									<div class="categories-bars-item">
+										<a href="/Product/Index?catId=2">Sports</a>
+									</div>
+								</li>
+								<li>
+									<div class="categories-bars-item">
+										<a href="/Product/Index?catId=3">Clothes</a>
+									</div>
+								</li>
+								<li>
+									<div class="categories-bars-item">
+										<a href="/Product/Index?catId=6">Electronics</a>
+									</div>
+								</li>
+							</ul>
+						</div>
+					</div>
+				</nav>
+			</div>
+			<div class="col-12 col-lg-9">
+				<nav class="navbar navbar-expand-lg navbar-light bg-primary ">
+					<a asp-controller="Home" asp-action="Index" class="navbar-brand d-block d-lg-none">
+						<h1 class="display-5 text-secondary m-0"><i class="fas fa-shopping-bag text-white me-2"></i>Electro</h1>
+					</a>
+					<button class="navbar-toggler ms-auto" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+						<span class="fa fa-bars fa-1x"></span>
+					</button>
+					<div class="collapse navbar-collapse" id="navbarCollapse">
+						<div class="navbar-nav ms-auto py-0">
+							<a asp-controller="Home" asp-action="Index" class="nav-item nav-link active">Home</a>
+							<a asp-controller="Product" asp-action="Index" class="nav-item nav-link">Shop</a>
+							@if (User.IsInRole("Admin"))
+							{
+
+								<a asp-controller="Category" asp-action="Index" class="nav-item nav-link">Categories</a>
+							}
+							<!-- Pages Dropdown -->
+							<div class="nav-item dropdown">
+								<a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Explore</a>
+								<div class="dropdown-menu m-0">
+									<a asp-controller="Cart" asp-action="Index" class="dropdown-item">Cart</a>
+								</div>
+							</div>
+						</div>
+						<a href="#" class="btn btn-secondary rounded-pill py-2 px-4 px-lg-3 mb-3 mb-md-3 mb-lg-0"><i class="fa fa-mobile-alt me-2"></i> (+20) 110 0163 3139</a>
+					</div>
+				</nav>
+			</div>
+		</div>
+	</div>
+	<!-- Navbar End -->
+	@{
+		var isHomePage = ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+	}
+
+	@if (!isHomePage)
+	{
+		<!-- Single Page Header start -->
+		<div class="container-fluid page-header py-5">
+			<h1 class="text-center text-white display-6 wow fadeInUp" data-wow-delay="0.1s">@ViewData["Title"]</h1>
+			<ol class="breadcrumb justify-content-center mb-0 wow fadeInUp" data-wow-delay="0.3s">
+				<li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+				<li class="breadcrumb-item active text-black">@ViewData["Title"]</li>
+			</ol>
+		</div>
+		<!-- Single Page Header End -->
+	}
+
+	<!-- Main Content -->
+	@if (isHomePage)
+	{
+		<main role="main" class="pb-3">
+			@RenderBody()
+		</main>
+	}
+	else
+	{
+		<div class="container-fluid py-5">
+			<div class="container py-5">
+				<main role="main" class="pb-3">
+					@RenderBody()
+				</main>
+			</div>
+		</div>
+	}
+
+	<!-- Footer Start -->
+	@*     <div class="container-fluid bg-dark text-white-50 footer pt-5 mt-5">
+	<div class="container py-5">
+	<div class="pb-4 mb-4" style="border-bottom: 1px solid rgba(226, 175, 24, 0.5) ;">
+	<div class="row g-4">
+	<div class="col-lg-3">
+	<a href="#">
+	<h1 class="text-primary mb-0">Electro</h1>
+	<p class="text-secondary mb-0">Fresh products</p>
+	</a>
+	</div>
+	</div>
+	</div>
+	<div class="row g-5">
+	<div class="col-lg-3 col-md-6">
+	<div class="footer-item">
+	<h4 class="text-light mb-3">Why People Like us!</h4>
+	<p class="mb-4">typesetting, remaining essentially unchanged. It was popularised in the 1960s with the like Aldus PageMaker including of Lorem Ipsum.</p>
+	</div>
+	</div>
+	<div class="col-lg-3 col-md-6">
+	<div class="d-flex flex-column text-start footer-item">
+	<h4 class="text-light mb-3">Shop Info</h4>
+	<a class="btn-link" href="">About Us</a>
+	<a class="btn-link" href="">Contact Us</a>
+	<a class="btn-link" href="">Privacy Policy</a>
+	<a class="btn-link" href="">Terms & Condition</a>
+	<a class="btn-link" href="">Return Policy</a>
+	<a class="btn-link" href="">FAQs & Help</a>
+	</div>
+	</div>
+	<div class="col-lg-3 col-md-6">
+	<div class="d-flex flex-column text-start footer-item">
+	<h4 class="text-light mb-3">Account</h4>
+	<a class="btn-link" href="">My Account</a>
+	<a class="btn-link" href="">Shop details</a>
+	<a class="btn-link" href="">Shopping Cart</a>
+	<a class="btn-link" href="">Wishlist</a>
+	<a class="btn-link" href="">Order History</a>
+	<a class="btn-link" href="">International Orders</a>
+	</div>
+	</div>
+	<div class="col-lg-3 col-md-6">
+	<div class="footer-item">
+	<h4 class="text-light mb-3">Contact</h4>
+	<p>Address: 1429 Netus Rd, NY 48247</p>
+	<p>Email: Example@gmail.com</p>
+	<p>Phone: +0123 4567 8910</p>
+	<p>Payment Accepted</p>
+	<img src="img/payment.png" class="img-fluid" alt="">
+	</div>
+	</div>
+	</div>
+	</div>
+	</div> *@
+	<!-- Footer End -->
+	<!-- Copyright Start -->
+	<div class="container-fluid copyright bg-dark py-4">
+		<div class="container">
+			<div class="row">
+				<div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+					<span class="text-light"><a href="#"><i class="fas fa-copyright text-light me-2"></i>Electro Store</a>, All right reserved.</span>
+				</div>
+				<div class="col-md-6 text-center text-md-end">
+					<span class="text-light">Designed By <a href="https://htmlcodex.com" class="text-light">Mustafa Adbull-Hamid</a></span>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Copyright End -->
+	<!-- Back to Top -->
+	<a href="#" class="btn btn-primary btn-lg-square back-to-top"><i class="fa fa-arrow-up"></i></a>
+
+
+	<!-- JavaScript Libraries -->
+	<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
+	<script src="~/lib/wow/wow.min.js"></script>
+	<script src="~/lib/owlcarousel/owl.carousel.min.js"></script>
+
+	<script src="~/js/main.js"></script>
+
+	<!-- Site Scripts -->
+	<script src="~/js/site.js" asp-append-version="true"></script>
+	@await RenderSectionAsync("Scripts", required: false)
+
+	<script>
+		document.addEventListener('DOMContentLoaded', function () {
+			updateCartBadge();
+		});
+
+		function updateCartBadge() {
+			fetch('@Url.Action("GetCount", "Cart")')
+				.then(response => response.json())
+				.then(data => {
+					const badge = document.getElementById('cart-count-badge');
+					if (badge && data.count > 0) {
+						badge.textContent = data.count;
+						badge.style.display = 'inline-block';
+					} else if (badge) {
+						badge.style.display = 'none';
+					}
+				})
+				.catch(error => console.error('Error loading cart count:', error));
+		}
+	</script>
+</body>
+
+</html>

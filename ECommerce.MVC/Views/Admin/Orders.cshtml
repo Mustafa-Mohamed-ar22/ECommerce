@@ -1,0 +1,125 @@
+@using ECommerce.Core.Enums
+@model List<ECommerce.MVC.ViewModels.AdminOrderVM>
+
+@{
+    ViewData["Title"] = "Manage Orders";
+    var currentStatus = ViewBag.CurrentStatus as string ?? "all";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-shopping-cart"></i> Manage Orders</h2>
+        <a asp-action="OrderStatistics" class="btn btn-info">
+            <i class="fas fa-chart-bar"></i> View Statistics
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Status Filter -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="btn-group" role="group">
+                <a asp-action="Orders" asp-route-status="all" class="btn @(currentStatus == "all" ? "btn-primary" : "btn-outline-primary")">
+                    All Orders
+                </a>
+                <a asp-action="Orders" asp-route-status="Pending" class="btn @(currentStatus.ToLower() == "pending" ? "btn-warning" : "btn-outline-warning")">
+                    Pending
+                </a>
+                <a asp-action="Orders" asp-route-status="Processing" class="btn @(currentStatus.ToLower() == "processing" ? "btn-info" : "btn-outline-info")">
+                    Processing
+                </a>
+                <a asp-action="Orders" asp-route-status="Shipped" class="btn @(currentStatus.ToLower() == "shipped" ? "btn-primary" : "btn-outline-primary")">
+                    Shipped
+                </a>
+                <a asp-action="Orders" asp-route-status="Delivered" class="btn @(currentStatus.ToLower() == "delivered" ? "btn-success" : "btn-outline-success")">
+                    Delivered
+                </a>
+                <a asp-action="Orders" asp-route-status="Cancelled" class="btn @(currentStatus.ToLower() == "cancelled" ? "btn-danger" : "btn-outline-danger")">
+                    Cancelled
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No orders found for this filter.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order #</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td class="fw-bold">@order.OrderNumber</td>
+                                    <td>
+                                        <div>@order.CustomerName</div>
+                                        <small class="text-muted">@order.CustomerEmail</small>
+                                    </td>
+                                    <td>@order.OrderDate.ToString("MMM dd, yyyy")<br><small class="text-muted">@order.OrderDate.ToString("hh:mm tt")</small></td>
+                                    <td>@order.ItemCount item(s)</td>
+                                    <td class="fw-bold text-success">$@order.TotalPrice.ToString("N2")</td>
+                                    <td>
+                                        @{
+                                            var badgeClass = order.Status switch
+                                            {
+                                                OrderStatus.Pending => "bg-warning text-dark",
+                                                OrderStatus.Processing => "bg-info",
+                                                OrderStatus.Shipped => "bg-primary",
+                                                OrderStatus.Delivered => "bg-success",
+                                                OrderStatus.Cancelled => "bg-danger",
+                                                _ => "bg-secondary"
+                                            };
+                                        }
+                                        <span class="badge @badgeClass">@order.Status</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="OrderDetails" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <p class="text-muted">Showing @Model.Count order(s)</p>
+        </div>
+    }
+</div>

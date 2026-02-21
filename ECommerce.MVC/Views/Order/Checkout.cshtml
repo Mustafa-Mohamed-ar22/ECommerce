@@ -1,0 +1,212 @@
+@using ECommerce.Core.Enums
+@model ECommerce.MVC.ViewModels.CheckoutVM
+
+@{
+    ViewData["Title"] = "Checkout";
+}
+@if (TempData["coponNotExisted"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> @TempData["coponNotExisted"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["coponExisted"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["coponExisted"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+    <h2 class="mb-4">
+        <i class="fas fa-credit-card"></i> Checkout
+    </h2>
+
+    <form asp-action="PlaceOrder" method="post">
+        @Html.AntiForgeryToken()
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row">
+            <!-- Shipping & Payment Information -->
+            <div class="col-lg-8">
+                <!-- Shipping Information -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="fas fa-shipping-fast"></i> Shipping Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label asp-for="ShippingAddress" class="form-label fw-bold">Shipping Address <span class="text-danger">*</span></label>
+                            <textarea asp-for="ShippingAddress" class="form-control" rows="3" placeholder="Enter your complete shipping address"></textarea>
+                            <span asp-validation-for="ShippingAddress" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Email" class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                                <input asp-for="Email" type="email" class="form-control" placeholder="your@email.com" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Phone" class="form-label fw-bold">Phone Number <span class="text-danger">*</span></label>
+                                <input asp-for="Phone" type="tel" class="form-control" placeholder="+1 (555) 123-4567" />
+                                <span asp-validation-for="Phone" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Notes" class="form-label fw-bold">Order Notes (Optional)</label>
+                            <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Any special instructions for delivery?"></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coupon Code -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-tag"></i> Have a Coupon?</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="input-group">
+                            <input asp-for="CouponCode" type="text" class="form-control" placeholder="Enter coupon code" />
+                            <button class="btn btn-outline-primary" type="button" disabled>
+                                <i class="fas fa-check"></i> Apply
+                            </button>
+                        </div>
+                        <small class="text-muted">Coupon functionality coming soon</small>
+                    </div>
+                </div>
+
+                <!-- Payment Method -->
+            <!-- Payment Method Selection -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-credit-card"></i> Payment Method</h5>
+                </div>
+                <div class="card-body">
+                    <div class="payment-methods">
+                        <!-- Credit Card -->
+                        <div class="form-check payment-option mb-3 p-3 border rounded">
+                            <input class="form-check-input" type="radio" name="PaymentMethod" id="creditCard" value="@PaymentMethod.CreditCard" checked>
+                            <label class="form-check-label w-100" for="creditCard">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-credit-card fa-2x text-primary me-3"></i>
+                                    <div>
+                                        <strong>Credit Card</strong>
+                                        <div class="small text-muted">Visa, MasterCard, American Express</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Debit Card -->
+                        <div class="form-check payment-option mb-3 p-3 border rounded">
+                            <input class="form-check-input" type="radio" name="PaymentMethod" id="debitCard" value="@PaymentMethod.DebitCard">
+                            <label class="form-check-label w-100" for="debitCard">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-money-check fa-2x text-success me-3"></i>
+                                    <div>
+                                        <strong>Debit Card</strong>
+                                        <div class="small text-muted">Pay directly from your bank account</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- PayPal -->
+                        <div class="form-check payment-option mb-3 p-3 border rounded">
+                            <input class="form-check-input" type="radio" name="PaymentMethod" id="paypal" value="@PaymentMethod.PayPal">
+                            <label class="form-check-label w-100" for="paypal">
+                                <div class="d-flex align-items-center">
+                                    <i class="fab fa-paypal fa-2x text-info me-3"></i>
+                                    <div>
+                                        <strong>PayPal</strong>
+                                        <div class="small text-muted">Fast, secure PayPal checkout</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Cash on Delivery -->
+                        <div class="form-check payment-option mb-3 p-3 border rounded">
+                            <input class="form-check-input" type="radio" name="PaymentMethod" id="cod" value="@PaymentMethod.CashOnDelivery">
+                            <label class="form-check-label w-100" for="cod">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-money-bill-wave fa-2x text-warning me-3"></i>
+                                    <div>
+                                        <strong>Cash on Delivery</strong>
+                                        <div class="small text-muted">Pay when you receive your order</div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-shield-alt"></i> <strong>Secure Payment</strong>
+                        <p class="mb-0 small">All transactions are encrypted and secure. Your payment information is never stored on our servers.</p>
+                    </div>
+                </div>
+            </div>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="col-lg-4">
+                <div class="card shadow-sm sticky-top" style="top: 20px;">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-receipt"></i> Order Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Items (@Model.ItemCount):</span>
+                            <strong>$@Model.Subtotal.ToString("N2")</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping:</span>
+                            <strong class="text-success">FREE</strong>
+                        </div>
+
+                        @if (Model.DiscountAmount > 0)
+                        {
+                            <div class="d-flex justify-content-between mb-2 text-success">
+                                <span>Discount:</span>
+                                <strong>-$@Model.DiscountAmount.ToString("N2")</strong>
+                            </div>
+                        }
+
+                        <hr>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="h5">Total:</span>
+                            <strong class="h5 text-primary">$@Model.Total.ToString("N2")</strong>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg rounded-pill">
+                                <i class="fas fa-lock"></i> Place Order
+                            </button>
+                            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary rounded-pill">
+                                <i class="fas fa-arrow-left"></i> Back to Cart
+                            </a>
+                        </div>
+
+                        <div class="mt-3 text-center">
+                            <small class="text-muted">
+                                <i class="fas fa-shield-alt"></i> Secure checkout<br>
+                                <i class="fas fa-truck"></i> Free shipping on all orders
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,68 @@
+@model ECommerce.MVC.ViewModels.CreateReviewVM
+
+@{
+    ViewData["Title"] = "Write a Review";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Write a Review for @ViewBag.ProductName</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Create" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="ProductId" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="mb-4 text-center">
+                            <label class="form-label h5 mb-3">How would you rate this product?</label>
+                            <div class="rating-group">
+                                @for (int i = 5; i >= 1; i--)
+                                {
+                                    <input type="radio" asp-for="Rating" id="star@(i)" value="@i" class="btn-check" />
+                                    <label class="btn btn-outline-warning btn-lg" for="star@(i)" title="@i stars">
+                                        <i class="fas fa-star"></i> @i
+                                    </label>
+                                }
+                            </div>
+                            <span asp-validation-for="Rating" class="text-danger d-block mt-2"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Comment" class="form-label">Your Review</label>
+                            <textarea asp-for="Comment" class="form-control" rows="5" placeholder="Share your thoughts about the product..."></textarea>
+                            <span asp-validation-for="Comment" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Submit Review</button>
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.ProductId" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <style>
+        .rating-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-direction: row-reverse;
+        }
+        .btn-check:checked + .btn-outline-warning,
+        .btn-check:checked + .btn-outline-warning ~ .btn-outline-warning {
+            background-color: #ffc107;
+            color: #000;
+            border-color: #ffc107;
+        }
+    </style>
+}

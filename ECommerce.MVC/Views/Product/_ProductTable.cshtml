@@ -1,0 +1,216 @@
+﻿@model List<ECommerce.MVC.ViewModels.ProductVM>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        No products found.
+        <a asp-action="AddProduct">Add your first product</a>
+    </div>
+}
+else
+{
+    <div class="row">
+        @foreach (var product in Model)
+        {
+            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+                <div class="card h-100 shadow-sm position-relative">
+
+                    <!-- Product Image -->
+                    <img src="@product.MainImageUrl"
+                         class="card-img-top"
+                         alt="@product.Name"
+                         style="height:250px; object-fit:cover;" />
+
+                    <!-- Discount Badge -->
+                    @if (product.Discount.HasValue && product.Discount.Value > 0)
+                    {
+                        <span class="badge bg-danger position-absolute top-0 end-0 m-2">
+                            -@product.Discount.Value%
+                        </span>
+                    }
+
+                    <!-- Stock Badge -->
+                    @if (product.StockQuantity == 0)
+                    {
+                        <span class="badge bg-secondary position-absolute top-0 start-0 m-2">
+                            Out of Stock
+                        </span>
+                    }
+                    else if (product.StockQuantity < 10)
+                    {
+                        <span class="badge bg-warning position-absolute top-0 start-0 m-2">
+                            Low Stock
+                        </span>
+                    }
+
+                    <div class="card-body d-flex flex-column">
+
+                        <!-- Title -->
+                        <h5 class="card-title">@product.Name</h5>
+                        <p class="card-text text-muted small">@product.CategoryName</p>
+
+                        <!-- Rating -->
+                        @if (product.ReviewCount > 0)
+                        {
+                            <div class="mb-2">
+                                <span class="text-warning">
+                                    @for (int i = 1; i <= 5; i++)
+                                    {
+                                        if (i <= Math.Round(product.AverageRating))
+                                        {
+                                            <i class="fas fa-star"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="far fa-star"></i>
+                                        }
+                                    }
+                                </span>
+                                <small class="text-muted">(@product.ReviewCount)</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-2">
+                                <small class="text-muted">No reviews yet</small>
+                            </div>
+                        }
+
+                        <!-- Description -->
+                        @if (!string.IsNullOrEmpty(product.Description))
+                        {
+                            <p class="card-text small">
+                                @(product.Description.Length > 100
+                                    ? product.Description.Substring(0, 100) + "..."
+                                    : product.Description)
+                            </p>
+                        }
+
+                        <div class="mt-auto">
+
+                            <!-- Price & Stock -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    @if (product.Discount.HasValue && product.Discount.Value > 0)
+                                    {
+                                        <span class="text-muted text-decoration-line-through small">
+                                            $@product.Price.ToString("N2")
+                                        </span>
+                                        <br />
+                                        <span class="text-success fw-bold fs-5">
+                                            $@product.FinalPrice.ToString("N2")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="fw-bold fs-5">
+                                            $@product.Price.ToString("N2")
+                                        </span>
+                                    }
+                                </div>
+
+                                <span class="badge bg-info">
+                                    Stock: @product.StockQuantity
+                                </span>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="d-flex gap-2">
+
+                                <a asp-action="Details"
+                                   asp-route-id="@product.Id"
+                                   class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+
+                                @if (product.StockQuantity > 0)
+                                {
+                                    <form asp-controller="Cart"
+                                          asp-action="AddItem"
+                                          method="post"
+                                          class="flex-fill">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="ProductId" value="@product.Id" />
+                                        <input type="hidden" name="Quantity" value="1" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn btn-primary w-100">
+                                            <i class="fas fa-cart-plus"></i> Add
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <button class="btn btn-sm btn-secondary flex-fill" disabled>
+                                        Out of Stock
+                                    </button>
+                                }
+
+                                @if (User.Identity.IsAuthenticated && User.IsInRole("Admin"))
+                                {
+                                    <a asp-action="UpdateProduct"
+                                       asp-route-id="@product.Id"
+                                       class="btn btn-sm btn-outline-warning">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#deleteModal@(product.Id)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Modal -->
+            <div class="modal fade"
+                 id="deleteModal@(product.Id)"
+                 tabindex="-1"
+                 aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Delete Product</h5>
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            Are you sure you want to delete
+                            <strong>@product.Name</strong>?
+                            <br /><br />
+                            <span class="text-danger">
+                                This action cannot be undone.
+                            </span>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button"
+                                    class="btn btn-secondary"
+                                    data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+
+                            <form asp-action="DeleteProduct"
+                                  asp-route-id="@product.Id"
+                                  method="post">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="btn btn-danger">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

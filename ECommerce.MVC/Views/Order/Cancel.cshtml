@@ -1,0 +1,54 @@
+@model ECommerce.MVC.ViewModels.CancelOrderVM
+@{
+    ViewData["Title"] = "Cancel Order";
+}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-times-circle"></i> Cancel Order</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Are you sure?</strong>
+                        <p class="mb-0 mt-2">You are about to cancel order <strong>@ViewBag.OrderNumber</strong>. This action cannot be undone.</p>
+                    </div>
+                    <form asp-action="CancelConfirmed" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="OrderId" />
+
+                        <div class="mb-3">
+                            <label asp-for="Reason" class="form-label fw-bold">Reason for Cancellation <span class="text-danger">*</span></label>
+                            <textarea asp-for="Reason" class="form-control" rows="4" placeholder="Please tell us why you're cancelling this order..." required></textarea>
+                            <span asp-validation-for="Reason" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>What happens when you cancel?</strong>
+                            <ul class="mb-0 mt-2">
+                                <li>Your order will be cancelled immediately</li>
+                                <li>Product stock will be restored</li>
+                                <li>You won't be charged for this order</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="fas fa-times"></i> Yes, Cancel Order
+                            </button>
+                            <a asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left"></i> No, Keep My Order
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

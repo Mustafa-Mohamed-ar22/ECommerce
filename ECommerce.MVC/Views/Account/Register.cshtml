@@ -1,0 +1,104 @@
+﻿@model ECommerce.MVC.ViewModels.RegisterViewModel
+@inject ECommerce.Core.Repos.IGuestCartRepo GuestCartService
+
+@{
+    ViewData["Title"] = "Register";
+    // Get guest cart items from service
+    var guestItems = GuestCartService.GetGuestCartItems();
+    var itemCount = guestItems.Sum(i => i.Quantity);
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            
+            @if (itemCount > 0)
+            {
+                <div class="alert alert-info shadow-sm mb-4">
+                    <i class="fas fa-shopping-cart me-2"></i>
+                    You have <strong>@itemCount item(s)</strong> in your cart. <br>
+                    Register now to save your cart!
+                </div>
+            }
+
+            <div class="card border-0 shadow-lg rounded-3">
+                <div class="card-header bg-danger text-white text-center py-4 rounded-top">
+                    <h3 class="mb-0"><i class="fas fa-user-plus"></i> Create Account</h3>
+                </div>
+                <div class="card-body p-4 p-md-5">
+                    <form asp-action="Register" method="post">
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3 text-center"></div>
+                        
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label asp-for="FullName" class="form-label fw-bold small text-uppercase text-muted">Full Name</label>
+                                <input asp-for="FullName" class="form-control rounded-pill bg-light border-0" placeholder="John Doe" />
+                                <span asp-validation-for="FullName" class="text-danger small ps-2"></span>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Age" class="form-label fw-bold small text-uppercase text-muted">Age</label>
+                                <input asp-for="Age" class="form-control rounded-pill bg-light border-0" placeholder="25" />
+                                <span asp-validation-for="Age" class="text-danger small ps-2"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Gender" class="form-label fw-bold small text-uppercase text-muted">Gender</label>
+                                <select asp-for="Gender" asp-items="Model.GenderList" class="form-select rounded-pill bg-light border-0">
+                                </select>
+                                <span asp-validation-for="Gender" class="text-danger small ps-2"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label fw-bold small text-uppercase text-muted">Email Address</label>
+                            <input asp-for="Email" class="form-control rounded-pill bg-light border-0" placeholder="name@example.com" />
+                            <span asp-validation-for="Email" class="text-danger small ps-2"></span>
+                        </div>
+                        
+                         <div class="mb-3">
+                            <label asp-for="Phone" class="form-label fw-bold small text-uppercase text-muted">Phone Number</label>
+                            <input asp-for="Phone" class="form-control rounded-pill bg-light border-0" placeholder="+1234567890" />
+                            <span asp-validation-for="Phone" class="text-danger small ps-2"></span>
+                        </div>
+
+                        <div class="mb-3">
+                             <label asp-for="FullAddress" class="form-label fw-bold small text-uppercase text-muted">Address</label>
+                            <input asp-for="FullAddress" class="form-control rounded-pill bg-light border-0" placeholder="123 Main St, City, Country" />
+                            <span asp-validation-for="FullAddress" class="text-danger small ps-2"></span>
+                        </div>
+                        
+                        <hr class="my-4">
+
+                        <div class="mb-3">
+                             <label asp-for="UserName" class="form-label fw-bold small text-uppercase text-muted">Username</label>
+                            <input asp-for="UserName" class="form-control rounded-pill bg-light border-0" placeholder="johndoe" />
+                            <span asp-validation-for="UserName" class="text-danger small ps-2"></span>
+                        </div>
+
+                        <div class="mb-4">
+                             <label asp-for="Password" class="form-label fw-bold small text-uppercase text-muted">Password</label>
+                            <input asp-for="Password" type="password" class="form-control rounded-pill bg-light border-0" placeholder="********" />
+                            <span asp-validation-for="Password" class="text-danger small ps-2"></span>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg rounded-pill shadow-sm">
+                                Register
+                            </button>
+                        </div>
+                        
+                        <div class="text-center mt-4">
+                            <p class="text-muted">Already have an account? <a asp-action="Login" class="text-decoration-none fw-bold">Login here</a></p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,338 @@
+@using ECommerce.Core.Enums
+@model ECommerce.MVC.ViewModels.OrderVM
+@{
+    ViewData["Title"] = $"Order {Model.OrderNumber}";
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["coponNotExisted"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> @TempData["coponNotExisted"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["coponExisted"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["coponExisted"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="Index">My Orders</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.OrderNumber</li>
+        </ol>
+    </nav>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- Order Summary -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-receipt"></i> Order Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Order Number</h6>
+                            <p class="fw-bold">@Model.OrderNumber</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Order Date</h6>
+                            <p>@Model.OrderDate.ToString("MMMM dd, yyyy 'at' hh:mm tt")</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Status</h6>
+                            @{
+                                var badgeClass = Model.Status switch
+                                {
+                                    OrderStatus.Pending => "bg-warning text-dark",
+                                    OrderStatus.Processing => "bg-info",
+                                    OrderStatus.Shipped => "bg-primary",
+                                    OrderStatus.Delivered => "bg-success",
+                                    OrderStatus.Cancelled => "bg-danger",
+                                    OrderStatus.Refunded => "bg-secondary",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass fs-6">@Model.StatusDisplay</span>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-muted">Total Amount</h6>
+                            <p class="fw-bold text-success fs-5">$@Model.TotalPrice.ToString("N2")</p>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h6 class="text-muted mb-3">Shipping Address</h6>
+                    <p class="mb-3">@Model.ShippingAddress</p>
+                    
+                    <h6 class="text-muted mb-2">Contact Information</h6>
+                    <p class="mb-1"><i class="fas fa-envelope"></i> @Model.CustomerEmail</p>
+                    <p><i class="fas fa-phone"></i> @Model.CustomerPhone</p>
+                </div>
+            </div>
+            
+            <!-- Order Items -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="fas fa-shopping-bag"></i> Order Items (@Model.TotalItems items)</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-center">Price</th>
+                                    <th class="text-center">Quantity</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderItems)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="@item.ProductImage" alt="@item.ProductName" class="rounded me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                                <div>
+                                                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId" class="text-decoration-none text-dark fw-bold">
+                                                        @item.ProductName
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center align-middle">$@item.UnitPrice.ToString("N2")</td>
+                                        <td class="text-center align-middle">@item.Quantity</td>
+                                        <td class="text-end align-middle fw-bold">$@item.LineTotal.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Order Summary Sidebar -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-calculator"></i> Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <strong>$@Model.Subtotal.ToString("N2")</strong>
+                    </div>
+                    
+                    @if (Model.Coupon != null)
+                    {
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>
+                                <i class="fas fa-tag"></i> Discount (@Model.Coupon.Code):
+                            </span>
+                            <strong>
+                                @if (Model.Coupon.IsPercentage)
+                                {
+                                    <text>-@Model.Coupon.DiscountValue% ($@Model.DiscountAmount.ToString("N2"))</text>
+                                }
+                                else
+                                {
+                                    <text>-$@Model.Coupon.DiscountValue.ToString("N2")</text>
+                                }
+                            </strong>
+                        </div>
+                    }
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="h5">Total:</span>
+                        <strong class="h5 text-primary">$@Model.FinalTotal.ToString("N2")</strong>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        @if (Model.Status == OrderStatus.Pending || Model.Status == OrderStatus.Processing)
+                        {
+                            <a asp-action="Cancel" asp-route-id="@Model.Id" class="btn btn-danger">
+                                <i class="fas fa-times"></i> Cancel Order
+                            </a>
+                        }
+                        
+                        @if (Model.Status == OrderStatus.Delivered)
+                        {
+                            <div class="alert alert-info">
+                                <i class="fas fa-star"></i> Your order has been delivered!
+                                <strong>Share your experience:</strong>
+                                <div class="mt-2">
+                                    @foreach (var item in Model.OrderItems)
+                                    {
+                                        <a asp-controller="Review" asp-action="Create" asp-route-productId="@item.ProductId" class="btn btn-sm btn-warning me-2">
+                                            <i class="fas fa-star"></i> Review @item.ProductName
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                        
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Orders
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Order Status Timeline -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0"><i class="fas fa-clock"></i> Order Status</h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item @(Model.Status >= OrderStatus.Pending ? "active" : "")">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <strong>Order Placed</strong>
+                                <div class="small text-muted">@Model.OrderDate.ToString("MMM dd, yyyy")</div>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.Status >= OrderStatus.Processing ? "active" : "")">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <strong>Processing</strong>
+                                @if (Model.Status >= OrderStatus.Processing)
+                                {
+                                    <div class="small text-muted">In progress</div>
+                                }
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.Status >= OrderStatus.Shipped ? "active" : "")">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <strong>Shipped</strong>
+                                @if (Model.Status >= OrderStatus.Shipped)
+                                {
+                                    <div class="small text-muted">On the way</div>
+                                }
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item @(Model.Status == OrderStatus.Delivered ? "active" : "")">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <strong>Delivered</strong>
+                                @if (Model.Status == OrderStatus.Delivered)
+                                {
+                                    <div class="small text-muted">Completed</div>
+                                }
+                            </div>
+                        </div>
+                        
+                        @if (Model.Status == OrderStatus.Cancelled)
+                        {
+                            <div class="timeline-item active text-danger">
+                                <div class="timeline-marker bg-danger"></div>
+                                <div class="timeline-content">
+                                    <strong>Cancelled</strong>
+                                    <div class="small">Order was cancelled</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        .timeline-item.active {
+            opacity: 1;
+        }
+        
+        .timeline-item:before {
+            content: '';
+            position: absolute;
+            left: -23px;
+            top: 8px;
+            bottom: -12px;
+            width: 2px;
+            background: #dee2e6;
+        }
+        
+        .timeline-item:last-child:before {
+            display: none;
+        }
+        
+        .timeline-marker {
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #dee2e6;
+            border: 3px solid #fff;
+        }
+        
+        .timeline-item.active .timeline-marker {
+            background: #0d6efd;
+        }
+        
+        .timeline-item.active.text-danger .timeline-marker {
+            background: #dc3545;
+        }
+    </style>
+}

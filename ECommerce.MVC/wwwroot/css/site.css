@@ -1,0 +1,268 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+/* Product Cards */
+.card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2) !important;
+    }
+
+/* Thumbnail Gallery */
+.thumbnail-img {
+    transition: all 0.3s ease;
+}
+
+    .thumbnail-img:hover {
+        opacity: 0.7;
+        transform: scale(1.05);
+    }
+
+    .thumbnail-img.active {
+        border: 3px solid #0d6efd !important;
+        opacity: 1;
+    }
+
+/* Image Preview */
+#imagePreview .card {
+    transition: all 0.2s;
+}
+
+    #imagePreview .card:hover {
+        transform: scale(1.02);
+    }
+
+/* Alert animations */
+.alert {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Badge styling */
+.badge {
+    font-weight: 500;
+    padding: 0.4em 0.8em;
+}
+
+/* Price styling */
+.text-decoration-line-through {
+    text-decoration: line-through !important;
+}
+
+/* Stock badges */
+.badge.bg-warning {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+}
+
+/* Form improvements */
+.form-label.fw-bold {
+    color: #495057;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+}
+
+/* Button spacing */
+.btn {
+    transition: all 0.2s;
+}
+
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+/* Modal improvements */
+.modal-header {
+    border-bottom: 2px solid #dee2e6;
+}
+
+.modal-footer {
+    border-top: 2px solid #dee2e6;
+}
+
+/* Breadcrumb */
+.breadcrumb {
+    background-color: #f8f9fa;
+    padding: 0.75rem 1rem;
+    border-radius: 0.25rem;
+}
+
+/* Product info table */
+.table th {
+    font-weight: 600;
+    color: #495057;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card-body .d-flex.gap-2 {
+        flex-direction: column;
+    }
+
+        .card-body .d-flex.gap-2 .btn {
+            width: 100%;
+        }
+}
+/* No image placeholder */
+img[src="/images/no-image.png"] {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    img[src="/images/no-image.png"]::after {
+        content: "No Image";
+        color: white;
+        font-size: 20px;
+        position: absolute;
+    }
+
+/* Cart Styles */
+.cart-item-row {
+    transition: background-color 0.2s;
+}
+
+    .cart-item-row:hover {
+        background-color: #f8f9fa;
+    }
+
+/* Quantity input */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    opacity: 1;
+}
+
+/* Sticky order summary */
+@media (min-width: 992px) {
+    .sticky-top {
+        position: sticky;
+        top: 20px;
+        z-index: 1020;
+    }
+}
+
+/* Cart badge animation */
+#cart-count-badge {
+    font-size: 0.7rem;
+    animation: pulse 0.5s ease-in-out;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+/* Empty cart icon */
+.fa-shopping-cart.text-muted {
+    opacity: 0.3;
+}
+
+/* Button hover effects */
+.btn-outline-danger:hover {
+    transform: scale(1.05);
+}
+
+/* Alert animations */
+.alert {
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Product image in cart */
+.table img {
+    transition: transform 0.2s;
+}
+
+    .table img:hover {
+        transform: scale(1.05);
+    }
+
+/* Responsive table */
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+
+    .table img {
+        width: 60px !important;
+        height: 60px !important;
+    }
+}
+
+.payment-option {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+    .payment-option:hover {
+        background-color: var(--light);
+        border-color: var(--primary) !important;
+    }
+
+    .payment-option input[type="radio"]:checked + label {
+        border-color: var(--primary) !important;
+        background-color: var(--light);
+    }
+
+.payment-card {
+    transition: all 0.3s ease;
+}
+
+    .payment-card:hover {
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
